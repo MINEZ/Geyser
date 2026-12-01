@@ -51,6 +51,7 @@ import org.geysermc.geyser.entity.type.Entity;
 import org.geysermc.geyser.entity.type.LivingEntity;
 import org.geysermc.geyser.level.block.Blocks;
 import org.geysermc.geyser.session.GeyserSession;
+import org.geysermc.geyser.skin.AssetSkins;
 import org.geysermc.geyser.skin.SkinManager;
 import org.geysermc.geyser.skin.SkinProvider;
 import org.geysermc.geyser.translator.item.ItemTranslator;
@@ -218,6 +219,16 @@ public abstract class AvatarEntity extends LivingEntity implements GeyserAvatarE
     }
 
     public void setSkin(ResolvableProfile profile) {
+        // MINEZ：档案指定了资源包里的皮肤贴图（玩家模型 NPC 等）时，基岩版用 asset_skins/ 中的同一张图，见 AssetSkins。
+        if (profile.getBody() != null) {
+            SkinData asset = AssetSkins.skinData(profile.getBody(), profile.getModel());
+            if (asset != null) {
+                textures = null;
+                skinOwner = null;
+                SkinManager.sendSkinPacket(session, this, asset);
+                return;
+            }
+        }
         SkinManager.resolveProfile(profile).thenAccept(resolved -> {
             // MINEZ：皮肤的主人换了时，即使两边都没有材质属性也要重新取皮肤。
             UUID owner = resolved.getId();

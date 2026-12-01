@@ -76,7 +76,9 @@ public record JavaDimension(int minY, int height, boolean piglinSafe, boolean ul
         // Note that custom dimension types can also live in the minecraft namespace.
         Key clockId;
         Key id = entry.id();
-        if ("minecraft".equals(id.namespace())) {
+        // MINEZ：原版命名空间的维度类型被数据包改成末地的天空（如终焉地牢服把 minecraft:overworld 改成末地的样子）时，按天空对应到基岩版的末地。
+        boolean endSkyOverride = "minecraft:the_end".equals(skyboxId) && !"minecraft:the_end".equals(id.asString());
+        if ("minecraft".equals(id.namespace()) && !endSkyOverride) {
             String identifier = id.asString();
             bedrockId = DimensionUtils.javaToBedrock(identifier);
             isNetherLike = BedrockDimension.NETHER_IDENTIFIER.equals(identifier);
